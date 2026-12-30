@@ -1,0 +1,9 @@
+# PyTorch is supplied by the Hugging Face ZeroGPU base environment.
+# Wan 2.2 TI2V-5B Diffusers currently needs recent Diffusers main-branch code.
+gradio>=5.0,<7.0
+spaces>=0.38.0
+diffusers @ git+https://github.com/huggingface/diffusers.git
+transformers>=4.51.0
+accelerate>=1.0.0
+safetensors>=0.4.5
+imageio[ffmpeg]>=2.36.0
