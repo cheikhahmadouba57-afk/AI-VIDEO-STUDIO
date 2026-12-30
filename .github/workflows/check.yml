@@ -1,4 +1,4 @@
-name: Check Python syntax
+name: Vérifier le code du générateur vidéo
 
 on:
   push:
@@ -10,12 +10,19 @@ permissions:
   contents: read
 
 jobs:
-  syntax:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile Python files
-        run: python -m py_compile app.py
+      - name: Vérifier la syntaxe du scénario Python
+        run: python -m py_compile story_chat_neige.py app.py
+      - name: Vérifier que le notebook Colab est un JSON valide
+        run: python -c "import json; json.load(open('wan21_t2v_colab.ipynb', encoding='utf-8')); print('Notebook JSON valide')"
+      - name: Expliquer la capacité du runner
+        run: |
+          echo "Ce runner GitHub standard vérifie les fichiers et le code."
+          echo "Il ne possède pas de GPU adapté à l'inférence vidéo Wan."
+          echo "La génération native se lance dans le notebook Colab si un GPU gratuit est disponible."
