@@ -1,5 +1,5 @@
 ---
-title: AI Video Studio - Wan 2.2
+title: AI Video Studio — Wan 2.2
 emoji: 🎬
 colorFrom: purple
 colorTo: blue
@@ -7,7 +7,7 @@ sdk: gradio
 sdk_version: 6.15.1
 python_version: "3.12"
 app_file: app.py
-short_description: Text-to-video with the open Wan 2.2 TI2V-5B model
+short_description: Générateur vidéo texte-vers-vidéo avec Wan 2.2
 startup_duration_timeout: 30m
 models:
   - Wan-AI/Wan2.2-TI2V-5B-Diffusers
@@ -15,43 +15,79 @@ models:
 
 # AI Video Studio — Wan 2.2
 
-A small French-language Gradio studio for **text-to-video** using the open Wan 2.2 TI2V-5B Diffusers model.
+Un petit studio en français pour tester la génération de vidéos à partir d'un texte avec le modèle open source **Wan 2.2 TI2V-5B**.
 
-## What this repository contains
+## Ce que contient le dépôt
 
-- `app.py`: Gradio interface and video-generation pipeline.
-- `requirements.txt`: dependencies for the Hugging Face Space.
-- `.github/workflows/check.yml`: lightweight syntax checks on GitHub Actions.
-- `.github/workflows/sync-to-hf.yml`: optional manual/push synchronization to a Hugging Face Space.
+- `app.py` : interface Gradio et pipeline de génération Wan 2.2.
+- `requirements.txt` : bibliothèques nécessaires.
+- `.github/workflows/check.yml` : vérification automatique de la syntaxe Python.
+- `.github/workflows/sync-to-hf.yml` : synchronisation manuelle vers ton Space Hugging Face.
 
-## Important: GitHub stores the code; it does not provide the GPU
+## Important : GitHub ne fournit pas le GPU nécessaire
 
-Wan 2.2 is too demanding for this project's 4 GB RAM / CPU-only computer and for standard GitHub Actions runners. The intended free experiment is to run the Gradio app on **Hugging Face Spaces ZeroGPU**, not on GitHub Actions.
+GitHub héberge le code et peut vérifier que le programme est syntaxiquement correct. Les runners GitHub Actions standards ne disposent pas du GPU adapté à ce modèle.
 
-The official Wan 2.2 TI2V-5B model supports text-to-video and image-to-video at 720p/24 fps. The official instructions list at least 24 GB of GPU memory for single-GPU inference. ZeroGPU currently provides a 48 GB GPU for the standard `large` allocation, but free accounts have a limited daily GPU quota (currently 5 minutes). A full 5-second, 50-step generation can take longer than that; this app starts with a deliberately short preview configuration and may still hit the quota or runtime limit. Results are not guaranteed until the first live test.
+La génération doit être exécutée dans un **Space Hugging Face configuré avec ZeroGPU**. Ton ordinateur (4 Go de RAM, sans carte graphique dédiée) ne télécharge ni ne fait tourner le modèle.
 
-## Deploy to Hugging Face ZeroGPU
+## Limites gratuites à connaître
 
-1. Sign in to [Hugging Face](https://huggingface.co/).
-2. Create a **new Space** named `ai-video-studio`, choose **Gradio**, and make it public.
-3. In the Space settings, select **ZeroGPU** hardware. Free personal accounts must be eligible to host ZeroGPU Spaces (the account must be in good standing and over 30 days old).
-4. In the GitHub repository settings, add an Actions variable named `HF_SPACE_ID` with the exact value `YOUR_HF_USERNAME/ai-video-studio`.
-5. Create a Hugging Face write token scoped to that Space, then add it in GitHub as an Actions secret named `HF_TOKEN`. Never put the token in a file or chat.
-6. In GitHub, open **Actions → Sync to Hugging Face Space → Run workflow**. The workflow mirrors the source files to the Space; Hugging Face then builds the Gradio app.
+- Le modèle Wan 2.2 TI2V-5B prend en charge la génération texte-vers-vidéo et image-vers-vidéo, jusqu'à 720p à 24 images/s.
+- La documentation du modèle indique un besoin d'au moins 24 Go de mémoire GPU pour l'inférence sur une seule carte.
+- Le quota ZeroGPU d'un compte gratuit est actuellement de **5 minutes de GPU par jour**.
+- L'application commence donc avec un aperçu très court (17 images, environ 0,7 seconde) et une résolution réduite. Les vidéos plus longues ou en 720p peuvent dépasser le quota ou le temps maximal d'une tâche.
+- Le premier démarrage doit télécharger plusieurs gigaoctets de poids du modèle. Le premier essai peut donc être lent.
+- Un rendu réussi n'est pas garanti tant que le Space n'a pas été lancé et testé en conditions réelles.
 
-The sync workflow excludes `.github/` from the Space upload. The main README carries the Hugging Face Space metadata.
+Le quota quotidien est réinitialisé 24 heures après la première utilisation GPU. Consulte la documentation Hugging Face pour les limites actuelles.
 
-## Use the app
+## Mise en service : à faire une seule fois
 
-Enter a detailed prompt in French or English, choose a short preview length and inference-step count, then click **Générer la vidéo**. The first start may take a long time because the model weights must be downloaded and loaded. Do not repeatedly launch the same job while it is still running.
+### 1. Créer un Space Hugging Face
 
-## Official references
+1. Connecte-toi à [Hugging Face](https://huggingface.co/).
+2. Ouvre [Créer un Space](https://huggingface.co/new-space).
+3. Nom : `ai-video-studio`.
+4. SDK : **Gradio**.
+5. Visibilité : **Public**.
+6. Clique sur **Create Space**.
+7. Dans **Settings → Hardware**, sélectionne **ZeroGPU** si cette option est disponible sur ton compte.
 
-- [Wan 2.2 source code](https://github.com/Wan-Video/Wan2.2)
-- [Wan 2.2 TI2V-5B Diffusers model](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers)
-- [Hugging Face ZeroGPU documentation](https://huggingface.co/docs/hub/spaces-zerogpu)
-- [Sync a GitHub repository to Hugging Face](https://huggingface.co/docs/hub/spaces-github-actions)
+Si ZeroGPU n'est pas proposé à ton compte, ne sélectionne pas un matériel payant. Arrête-toi là et demande-moi conseil.
 
-## License
+### 2. Ajouter la connexion sécurisée dans GitHub
 
-The app glue code in this repository is MIT-licensed. The model weights are distributed separately by Wan-AI under the license stated on the model card (Apache-2.0 at the time this README was prepared).
+Dans le dépôt GitHub, ouvre **Settings → Secrets and variables → Actions**.
+
+Crée deux éléments :
+
+- Dans **Variables**, ajoute `HF_SPACE_ID` avec cette valeur : `TON_NOM_HUGGING_FACE/ai-video-studio`.
+- Dans **Secrets**, ajoute `HF_TOKEN` avec un jeton Hugging Face ayant uniquement le droit d'écriture sur ce Space.
+
+Pour créer le jeton, ouvre [Hugging Face Access Tokens](https://huggingface.co/settings/tokens). Utilise un jeton limité au Space concerné lorsque l'option est disponible.
+
+**Ne partage jamais le jeton dans le chat et ne le mets jamais dans un fichier du dépôt.** Colle-le uniquement dans le champ GitHub Secret.
+
+### 3. Envoyer le code vers le Space
+
+1. Ouvre l'onglet **Actions** du dépôt GitHub.
+2. Choisis **Sync to Hugging Face Space**.
+3. Clique sur **Run workflow**.
+4. Attends que le transfert et la construction du Space soient terminés.
+
+### 4. Créer une première vidéo
+
+Ouvre la page du Space Hugging Face. Pour le premier essai, conserve les paramètres les plus légers : durée « Très court », résolution « Aperçu vertical » et 8 étapes. Écris une description de la scène, puis clique une seule fois sur **Générer la vidéo**.
+
+Si une erreur apparaît, consulte d'abord les journaux du Space et le quota GPU avant de relancer.
+
+## Sources officielles
+
+- [Modèle Wan 2.2 TI2V-5B sur Hugging Face](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers)
+- [Code source officiel Wan 2.2](https://github.com/Wan-Video/Wan2.2)
+- [Documentation ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu)
+- [Synchroniser GitHub avec un Space](https://huggingface.co/docs/hub/spaces-github-actions)
+
+## Licences
+
+Le code d'intégration de ce dépôt est sous licence MIT. Les poids du modèle Wan 2.2 TI2V-5B sont distribués séparément sous la licence indiquée sur sa fiche (Apache-2.0 au moment de la rédaction).
