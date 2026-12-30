@@ -1,6 +1,6 @@
 name: Sync to Hugging Face Space
 
-# Run manually after HF_SPACE_ID and HF_TOKEN have been configured.
+# Run manually after adding the HF_TOKEN repository secret.
 on:
   workflow_dispatch:
 
@@ -17,5 +17,7 @@ jobs:
         uses: huggingface/hub-sync@v0.4.0
         with:
           github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: ${{ vars.HF_SPACE_ID }}
+          huggingface_repo_id: cheikh1960/cheikh221
+          repo_type: space
+          space_sdk: gradio
           hf_token: ${{ secrets.HF_TOKEN }}
