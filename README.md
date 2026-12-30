@@ -43,32 +43,23 @@ Le quota quotidien est réinitialisé 24 heures après la première utilisation 
 
 ## Mise en service : à faire une seule fois
 
-### 1. Créer un Space Hugging Face
+### 1. Space Hugging Face déjà créé
 
-1. Connecte-toi à [Hugging Face](https://huggingface.co/).
-2. Ouvre [Créer un Space](https://huggingface.co/new-space).
-3. Nom : `ai-video-studio`.
-4. SDK : **Gradio**.
-5. Visibilité : **Public**.
-6. Clique sur **Create Space**.
-7. Dans **Settings → Hardware**, sélectionne **ZeroGPU** si cette option est disponible sur ton compte.
+Tu m'as transmis la commande `git clone https://huggingface.co/spaces/cheikh1960/cheikh221`. Le dépôt cible de la synchronisation est donc fixé à **`cheikh1960/cheikh221`**. Il n'est pas nécessaire de créer un deuxième Space.
 
-Si ZeroGPU n'est pas proposé à ton compte, ne sélectionne pas un matériel payant. Arrête-toi là et demande-moi conseil.
+Ouvre [ton Space Hugging Face](https://huggingface.co/spaces/cheikh1960/cheikh221) et vérifie dans **Settings → Hardware** si **ZeroGPU** est disponible. Si un matériel payant est affiché, ne le sélectionne pas. Le code de ce projet est prévu pour un Space Gradio avec ZeroGPU.
 
 ### 2. Ajouter la connexion sécurisée dans GitHub
 
 Dans le dépôt GitHub, ouvre **Settings → Secrets and variables → Actions**.
 
-Crée deux éléments :
-
-- Dans **Variables**, ajoute `HF_SPACE_ID` avec cette valeur : `TON_NOM_HUGGING_FACE/ai-video-studio`.
-- Dans **Secrets**, ajoute `HF_TOKEN` avec un jeton Hugging Face ayant uniquement le droit d'écriture sur ce Space.
+Crée uniquement un **Secret** nommé `HF_TOKEN`, avec un jeton Hugging Face ayant le droit d'écriture sur le Space `cheikh1960/cheikh221`. Le nom du Space est déjà configuré dans le workflow GitHub ; aucune variable `HF_SPACE_ID` n'est nécessaire.
 
 Pour créer le jeton, ouvre [Hugging Face Access Tokens](https://huggingface.co/settings/tokens). Utilise un jeton limité au Space concerné lorsque l'option est disponible.
 
 **Ne partage jamais le jeton dans le chat et ne le mets jamais dans un fichier du dépôt.** Colle-le uniquement dans le champ GitHub Secret.
 
-### 3. Envoyer le code vers le Space
+### 3. Envoyer le code vers ton Space
 
 1. Ouvre l'onglet **Actions** du dépôt GitHub.
 2. Choisis **Sync to Hugging Face Space**.
