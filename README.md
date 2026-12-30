@@ -17,6 +17,19 @@ models:
 
 Un petit studio en français pour tester la génération de vidéos à partir d'un texte avec le modèle open source **Wan 2.2 TI2V-5B**.
 
+## Générer une vraie vidéo IA gratuitement (notebook Colab)
+
+Le dépôt contient maintenant `wan21_t2v_colab.ipynb`, un notebook qui lance le modèle open source **Wan 2.1 T2V 1.3B** pour créer une vidéo à partir d'un prompt. Le modèle génère le mouvement vidéo ; ce n'est pas un diaporama d'images.
+
+**[Ouvrir directement le notebook dans Google Colab](https://colab.research.google.com/github/cheikhahmadouba57-afk/AI-VIDEO-STUDIO/blob/main/wan21_t2v_colab.ipynb)**
+
+- Premier essai : clip vertical court, environ 3,3 secondes, 480p, 15 images/s.
+- Le prompt de démonstration décrit la fille qui découvre un chat dans la neige ; il peut être remplacé dans le notebook.
+- Le modèle est public et ses poids sont téléchargés depuis Hugging Face sans jeton.
+- Le notebook utilise le GPU de Colab, **pas le GPU de GitHub ni celui de ton ordinateur**.
+
+**Gratuité :** le niveau gratuit de Colab peut attribuer un GPU, mais sa disponibilité et ses limites varient. Aucun GPU n'est garanti. Choisis uniquement le runtime gratuit ; si Colab indique qu'aucun GPU gratuit n'est disponible ou propose de payer, arrête-toi et ne souscris à rien. La génération n'a pas encore été exécutée dans une session Colab à ton nom.
+
 ## Ce que contient le dépôt
 
 - `app.py` : interface Gradio et pipeline de génération Wan 2.2.
