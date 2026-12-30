@@ -3,8 +3,8 @@ import tempfile
 import traceback
 from pathlib import Path
 
+import spaces  # Import before torch/diffusers so ZeroGPU can patch CUDA.
 import gradio as gr
-import spaces
 import torch
 from diffusers import AutoencoderKLWan, WanPipeline
 from diffusers.utils import export_to_video
