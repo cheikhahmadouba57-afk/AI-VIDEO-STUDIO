@@ -122,7 +122,7 @@ def download_clip(scene: dict, index: int) -> Path:
     # curl_cffi browser impersonation for this case.
     attempts = [
         base_command,
-        base_command[:-2] + ["--extractor-args", "generic:impersonate"] + base_command[-2:],
+        base_command[:-3] + ["--extractor-args", "generic:impersonate"] + base_command[-3:],
     ]
     for command in attempts:
         try:
