@@ -111,15 +111,26 @@ def download_clip(scene: dict, index: int) -> Path:
         raise RuntimeError("yt-dlp is not installed.")
 
     template = WORK / f"octopus_{index:02d}.%(ext)s"
-    run(
-        [
-            yt_dlp, "--no-warnings", "--no-playlist",
-            "-f", "best[ext=mp4]/best",
-            "--merge-output-format", "mp4",
-            "-o", str(template),
-            scene["url"],
-        ]
-    )
+    base_command = [
+        yt_dlp, "--no-warnings", "--no-playlist",
+        "-f", "best[ext=mp4]/best",
+        "--merge-output-format", "mp4",
+        "-o", str(template),
+        scene["url"],
+    ]
+    # Pexels sometimes protects its page with Cloudflare. yt-dlp documents
+    # curl_cffi browser impersonation for this case.
+    attempts = [
+        base_command,
+        base_command[:-2] + ["--extractor-args", "generic:impersonate"] + base_command[-2:],
+    ]
+    for command in attempts:
+        try:
+            run(command)
+            break
+        except subprocess.CalledProcessError as exc:
+            print(f"yt-dlp attempt failed for Pexels {scene['id']}: {exc}", flush=True)
+
     candidates = [
         p for p in WORK.glob(f"octopus_{index:02d}.*")
         if p.suffix.lower() in {".mp4", ".mkv", ".webm"} and is_video(p)
@@ -130,21 +141,34 @@ def download_clip(scene: dict, index: int) -> Path:
             chosen.replace(target)
         return target
 
-    # A small fallback for Pexels pages where yt-dlp cannot resolve a media URL.
+    # Last fallback: download the public Pexels endpoint with a browser-like TLS
+    # fingerprint. No login, cookies, or paid API are used.
     temp = target.with_suffix(".part")
-    with requests.get(
-        f"https://www.pexels.com/download/video/{scene['id']}/",
-        headers=HEADERS,
-        stream=True,
-        timeout=(20, 120),
-    ) as response:
-        response.raise_for_status()
-        if "text/html" in response.headers.get("content-type", "").lower():
-            raise RuntimeError(f"Pexels returned a webpage instead of video {scene['id']}.")
-        with temp.open("wb") as output:
-            for chunk in response.iter_content(1024 * 1024):
-                if chunk:
-                    output.write(chunk)
+    download_url = f"https://www.pexels.com/download/video/{scene['id']}/"
+    try:
+        from curl_cffi import requests as curl_requests
+
+        with curl_requests.get(
+            download_url,
+            headers=HEADERS,
+            impersonate="chrome",
+            stream=True,
+            timeout=120,
+        ) as response:
+            response.raise_for_status()
+            content_type = response.headers.get("content-type", "").lower()
+            if "text/html" in content_type:
+                raise RuntimeError(f"Pexels returned HTML for video {scene['id']}.")
+            with temp.open("wb") as output:
+                for chunk in response.iter_content(1024 * 1024):
+                    if chunk:
+                        output.write(chunk)
+    except Exception as exc:
+        temp.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"Could not download Pexels video {scene['id']} after browser-impersonated retries: {exc}"
+        ) from exc
+
     if not is_video(temp):
         temp.unlink(missing_ok=True)
         raise RuntimeError(f"Downloaded Pexels asset {scene['id']} is not a valid video.")
