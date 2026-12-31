@@ -83,11 +83,25 @@ def get_clip(scene):
     dest = WORK / f"pexels_{scene['id']}.mp4"
     if is_video(dest):
         return dest
+
+    # Pexels blocks ordinary page requests from GitHub runners (HTTP 403).
+    # Try yt-dlp directly first; only then try the public download endpoint.
+    ytdlp = shutil.which("yt-dlp")
+    if ytdlp:
+        try:
+            run([ytdlp, "--no-warnings", "--no-playlist", "-f", "best[ext=mp4]/best",
+                 "--merge-output-format", "mp4",
+                 "-o", str(WORK / f"pexels_{scene['id']}.%(ext)s"), scene["page"]])
+            for candidate in WORK.glob(f"pexels_{scene['id']}.*"):
+                if candidate.suffix.lower() in (".mp4", ".mkv", ".webm") and is_video(candidate):
+                    if candidate != dest:
+                        candidate.replace(dest)
+                    return dest
+        except Exception as exc:
+            print(f"yt-dlp could not retrieve {scene['id']}: {exc}", flush=True)
+
     session = requests.Session()
     urls = [f"https://www.pexels.com/download/video/{scene['id']}/"]
-    response = session.get(scene["page"], headers=HEADERS, timeout=45)
-    response.raise_for_status()
-    urls.extend(media_urls(response.text))
     for url in urls:
         try:
             temp = dest.with_suffix(".part")
@@ -104,16 +118,8 @@ def get_clip(scene):
                 return dest
             temp.unlink(missing_ok=True)
         except Exception as exc:
-            print(f"Could not download {scene['id']} from {url}: {exc}")
-    ytdlp = shutil.which("yt-dlp")
-    if ytdlp:
-        run([ytdlp, "--no-warnings", "--no-playlist", "-f", "best[ext=mp4]/best",
-             "-o", str(WORK / f"pexels_{scene['id']}.%(ext)s"), scene["page"]])
-        for candidate in WORK.glob(f"pexels_{scene['id']}.*"):
-            if candidate.suffix.lower() in (".mp4", ".mkv", ".webm") and is_video(candidate):
-                if candidate != dest:
-                    candidate.replace(dest)
-                return dest
+            print(f"Could not download {scene['id']} from {url}: {exc}", flush=True)
+
     raise RuntimeError(f"Cannot retrieve Pexels video {scene['id']}; no still-image fallback is allowed.")
 
 def main():
