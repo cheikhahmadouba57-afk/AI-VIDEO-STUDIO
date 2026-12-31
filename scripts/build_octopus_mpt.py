@@ -148,13 +148,14 @@ def download_clip(scene: dict, index: int) -> Path:
     try:
         from curl_cffi import requests as curl_requests
 
-        with curl_requests.get(
+        response = curl_requests.get(
             download_url,
             headers=HEADERS,
             impersonate="chrome",
             stream=True,
             timeout=120,
-        ) as response:
+        )
+        try:
             response.raise_for_status()
             content_type = response.headers.get("content-type", "").lower()
             if "text/html" in content_type:
@@ -163,6 +164,8 @@ def download_clip(scene: dict, index: int) -> Path:
                 for chunk in response.iter_content(1024 * 1024):
                     if chunk:
                         output.write(chunk)
+        finally:
+            response.close()
     except Exception as exc:
         temp.unlink(missing_ok=True)
         raise RuntimeError(
