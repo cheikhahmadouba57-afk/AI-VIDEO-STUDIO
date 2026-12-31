@@ -1,0 +1,54 @@
+name: Monter le documentaire sur les éléphanteaux
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_elephanteaux.py"
+      - ".github/workflows/elephanteaux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  montage:
+    name: Télécharger les vidéos stock et monter le MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Préparer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer FFmpeg et les polices
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Installer les outils gratuits
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests edge-tts yt-dlp
+
+      - name: Vérifier la syntaxe
+        run: python -m py_compile scripts/build_elephanteaux.py
+
+      - name: Télécharger les séquences Pexels et créer le documentaire
+        run: python scripts/build_elephanteaux.py
+
+      - name: Publier le MP4 et les sous-titres comme artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentaire-elephanteaux
+          path: |
+            output/documentaire_elephanteaux.mp4
+            output/narration.srt
+            output/credits.txt
+            output/description_youtube.txt
+          if-no-files-found: error
+          retention-days: 30
