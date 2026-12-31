@@ -1,4 +1,4 @@
-name: Monter le documentaire sur les éléphanteaux
+name: Crear Short documental de elefantes
 
 on:
   push:
@@ -13,42 +13,34 @@ permissions:
 
 jobs:
   montage:
-    name: Télécharger les vidéos stock et monter le MP4
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Récupérer le dépôt
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Préparer Python
+      - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Installer FFmpeg et les polices
+      - name: Instalar FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-
-      - name: Installer les outils gratuits
+          sudo apt-get install -y ffmpeg
+      - name: Instalar dependencias gratuitas
         run: |
           python -m pip install --upgrade pip
           python -m pip install requests edge-tts yt-dlp
-
-      - name: Vérifier la syntaxe
+      - name: Verificar sintaxis
         run: python -m py_compile scripts/build_elephanteaux.py
-
-      - name: Télécharger les séquences Pexels et créer le documentaire
+      - name: Crear el vídeo
         run: python scripts/build_elephanteaux.py
-
-      - name: Publier le MP4 et les sous-titres comme artefacts
+      - name: Publicar MP4 y créditos
         uses: actions/upload-artifact@v4
         with:
-          name: documentaire-elephanteaux
+          name: short-elefantes-espanol
           path: |
-            output/documentaire_elephanteaux.mp4
-            output/narration.srt
-            output/credits.txt
-            output/description_youtube.txt
+            output/elefantes_aprendiendo_es.mp4
+            output/narracion_espanol.mp3
+            output/creditos.txt
           if-no-files-found: error
           retention-days: 30
